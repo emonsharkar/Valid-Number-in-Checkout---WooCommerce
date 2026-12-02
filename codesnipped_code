@@ -1,0 +1,16 @@
+add_action( 'woocommerce_after_checkout_validation', function ( $data, $errors ) {
+    $phone = $data['billing_phone'] ?? '';
+
+    // WooCommerce already shows an error if the required field is empty.
+    if ( $errors->get_error_message( 'billing_phone_required' ) ) {
+        return;
+    }
+
+    if ( ! preg_match( '/\A(?:\+88)?[0-9]{11}\z/', $phone ) ) {
+        $errors->add(
+            'billing_phone_format',
+            'Enter 11 digits (01712345678) or add +88 before the number (+8801712345678).',
+            array( 'id' => 'billing_phone' )
+        );
+    }
+}, 10, 2 );
